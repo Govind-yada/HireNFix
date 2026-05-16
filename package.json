@@ -29,7 +29,7 @@
     "dev": "nodemon app.js"
   },
   "keywords": [],
-  "author": "abhishek yadav",
+  "author": "Govind Kumar",
   "license": "ISC",
   "description": "",
   "devDependencies": {
