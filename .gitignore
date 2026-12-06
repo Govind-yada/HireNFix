@@ -1,5 +1,8 @@
 node_modules/
+dist/
 .env
 .env.*
-npm-debug.log
+!.env.example
+npm-debug.log*
 logs/
+.DS_Store
