@@ -32,7 +32,7 @@ import {
 } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { extractApiError, mediaApi, reviewApi } from "../services/api";
+import { extractApiError, mediaApi, reviewApi, searchApi } from "../services/api";
 import { DEMO_REVIEWS, DEMO_WORKERS } from "../services/mockDemoData";
 import { useAuth } from "../context/AuthContext";
 import { AnimatedCard, PageTransition, PulseDot } from "../components/common/MotionPrimitives";
@@ -54,7 +54,8 @@ export const WorkerDetailPage = () => {
     cachedWorker = null;
   }
   const fallbackDemo = DEMO_WORKERS.find((w) => w._id === workerId) || null;
-  const worker = stateWorker || cachedWorker || (demoMode ? fallbackDemo : null);
+  const [fetchedWorker, setFetchedWorker] = useState(null);
+  const worker = stateWorker || cachedWorker || fetchedWorker || (demoMode ? fallbackDemo : null);
 
   const [portfolioData, setPortfolioData] = useState(null);
   const [page, setPage] = useState(1);
@@ -92,13 +93,19 @@ export const WorkerDetailPage = () => {
           return;
         }
 
-        const [portRes, revRes] = await Promise.allSettled([
+        const [portRes, revRes, workerRes] = await Promise.allSettled([
           mediaApi.getPortfolio(workerId, page, 6),
           reviewApi.getWorkerReviews(workerId),
+          !stateWorker && !cachedWorker
+            ? searchApi.getWorkerById(workerId)
+            : Promise.resolve(null),
         ]);
 
         if (!active) return;
 
+        if (workerRes.status === "fulfilled" && workerRes.value?.worker) {
+          setFetchedWorker(workerRes.value.worker);
+        }
         if (portRes.status === "fulfilled") {
           setPortfolioData(portRes.value);
         }

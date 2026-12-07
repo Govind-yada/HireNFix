@@ -34,6 +34,16 @@ const userSchema = new mongoose.Schema(
     phone: String,
     address: String,
     avatarUrl: String,
+    bio: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+    experience: {
+      type: String,
+      trim: true,
+      default: "",
+    },
 
     role: {
       type: String,

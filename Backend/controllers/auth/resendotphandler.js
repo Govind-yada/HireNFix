@@ -11,7 +11,7 @@ const resendOtpHandler = async (req, res) => {
       throw new ExpressError(400, "Valid email is required.");
     }
 
-    email = email.toLowerCase();
+    email = email.toLowerCase().trim();
 
     const otpData = otpStore.get(email);
     if (!otpData || !otpData.userData) {

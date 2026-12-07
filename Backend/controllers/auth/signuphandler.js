@@ -27,6 +27,10 @@ const signupHandler = async (req, res) => {
       role,
     }));
 
+    if (email) {
+      email = email.toLowerCase();
+    }
+
     if (!username || !email || !password || !role) {
       throw new ExpressError(400, "All fields are required.");
     }

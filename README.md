@@ -27,3 +27,11 @@ npm install
 npm run dev
 ```
 Open `http://localhost:5173/`.
+
+## Deploy on Render
+
+This repository includes a `render.yaml` Blueprint that builds `Frontend` (`dist/`) and serves both the React SPA and the Express + Socket.IO API from a single Render Web Service (`/health` health check included).
+
+1. Push the repository to GitHub.
+2. In Render Dashboard, choose **New + -> Blueprint** (or **New Web Service**) and connect `Govind-yada/HireNFix`.
+3. Set the required environment variables (`ATLAS_DBURL`, `EMAIL_USER`, `EMAIL_PASS`, `CLOUD_NAME`, `API_KEY`, `API_SECRET`, `PAYPAL_CLIENT_ID`, `PAYPAL_CLIENT_SECRET`, and `FRONT_END_URL` to your Render service URL).

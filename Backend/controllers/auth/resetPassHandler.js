@@ -1,3 +1,4 @@
+const crypto = require("crypto");
 const { hashPassword } = require("../../utils/auth/hashpassword.js");
 const ExpressError = require("../../utils/error/expresserror.js");
 const User = require("../../models/userModel.js");
@@ -10,13 +11,13 @@ const resetPasswordHandler = async (req, res) => {
     let { newPassword, confirmPassword } = req.body;
 
     if (!token || !newPassword || !confirmPassword) {
-      throw new ExpressError(401, "All fields are required.");
+      throw new ExpressError(400, "All fields are required.");
     }
 
     if (!passwordRegex.test(newPassword)) {
       throw new ExpressError(
         400,
-        "Password must be at least 8 characters long, with a lowercase letter, a number, and a special character."
+        "Password must be at least 8 characters long, with an uppercase letter, a number, and a special character."
       );
     }
 
@@ -24,8 +25,13 @@ const resetPasswordHandler = async (req, res) => {
       throw new ExpressError(400, "Passwords do not match.");
     }
 
+    const hashedToken = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
+
     const user = await User.findOne({
-      resetPasswordToken: token,
+      resetPasswordToken: hashedToken,
       resetPasswordExpires: { $gt: Date.now() },
     });
 

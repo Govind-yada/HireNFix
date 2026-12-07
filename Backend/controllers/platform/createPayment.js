@@ -23,7 +23,7 @@ const createOrder=async(req,res)=>{
         {
           amount: {
             currency_code: "USD",
-            value: booking.totalCost.toString()
+            value: Number(booking.totalCost).toFixed(2)
           }
         }
       ]
@@ -36,9 +36,9 @@ const createOrder=async(req,res)=>{
 
     res.json({
       orderId: order.result.id,
-      approveLink: order.result.links.find(
+      approveLink: order.result.links?.find(
         (l) => l.rel === "approve"
-      ).href
+      )?.href || ""
     });
 
   } catch (err) {

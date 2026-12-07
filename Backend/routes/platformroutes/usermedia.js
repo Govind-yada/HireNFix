@@ -1,7 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const multer = require("multer");
-const upload = multer(); 
+const upload = require("../../utils/multer");
 
 const authMiddleware = require("../../middlewares/authMiddleware");
 const { uploadAvatar, uploadPortfolio } = require("../../controllers/platform/uploadmedia");

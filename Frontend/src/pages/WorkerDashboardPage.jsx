@@ -143,6 +143,30 @@ export const WorkerDashboardPage = () => {
     }
   };
 
+  const handleComplete = async (bookingId) => {
+    setRespondingId(bookingId);
+    try {
+      if (!demoMode) {
+        await bookingApi.completeBooking(bookingId);
+      }
+      setGrouped((prev) => {
+        const target = prev.accepted.find((b) => b._id === bookingId);
+        if (!target) return prev;
+        const updated = { ...target, status: "completed" };
+        return {
+          ...prev,
+          accepted: prev.accepted.filter((b) => b._id !== bookingId),
+          completed: [updated, ...prev.completed],
+        };
+      });
+      showToast("Job marked as completed!", "success");
+    } catch (err) {
+      showToast(extractApiError(err, "Could not complete booking"), "error");
+    } finally {
+      setRespondingId(null);
+    }
+  };
+
   const totalEarnings = [...grouped.accepted, ...grouped.completed].reduce(
     (acc, b) => acc + (b.totalCost || 0),
     0
@@ -436,11 +460,36 @@ export const WorkerDashboardPage = () => {
                                     Accept Job
                                   </Button>
                                 </Stack>
+                              ) : b.status === "accepted" ? (
+                                <Stack
+                                  direction="row"
+                                  spacing={1}
+                                  alignItems="center"
+                                  justifyContent={{ md: "flex-end" }}
+                                >
+                                  <Chip label="ACCEPTED" color="success" />
+                                  <Button
+                                    size="small"
+                                    variant="contained"
+                                    color="primary"
+                                    disabled={respondingId === b._id}
+                                    onClick={() => handleComplete(b._id)}
+                                    startIcon={
+                                      respondingId === b._id ? (
+                                        <CircularProgress size={14} color="inherit" />
+                                      ) : (
+                                        <CheckCircle />
+                                      )
+                                    }
+                                  >
+                                    Mark Completed
+                                  </Button>
+                                </Stack>
                               ) : (
                                 <Chip
                                   label={b.status.toUpperCase()}
                                   color={
-                                    b.status === "accepted" || b.status === "completed"
+                                    b.status === "completed"
                                       ? "success"
                                       : "error"
                                   }

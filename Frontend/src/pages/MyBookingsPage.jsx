@@ -28,7 +28,7 @@ import {
   RateReview,
 } from "@mui/icons-material";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { extractApiError, paymentApi } from "../services/api";
+import { bookingApi, extractApiError, paymentApi } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -74,6 +74,24 @@ export const MyBookingsPage = () => {
     setBookings(next);
     localStorage.setItem("hirenfix_user_bookings", JSON.stringify(next));
   };
+
+  useEffect(() => {
+    if (demoMode) return;
+    let active = true;
+    bookingApi
+      .getUserBookings()
+      .then((res) => {
+        if (active && Array.isArray(res?.bookings)) {
+          persistBookings(res.bookings);
+        }
+      })
+      .catch(() => {
+        // Fallback to locally cached bookings if request fails
+      });
+    return () => {
+      active = false;
+    };
+  }, [demoMode]);
 
   useEffect(() => {
     const token = searchParams.get("token");
@@ -278,15 +296,18 @@ export const MyBookingsPage = () => {
                     <AnimatedCard sx={{ p: 3 }}>
                       <Stack direction="row" justifyContent="space-between" alignItems="flex-start" mb={2}>
                         <Stack direction="row" spacing={1.5} alignItems="center">
-                          <Avatar src={b.workerAvatar} sx={{ bgcolor: "primary.main" }}>
-                            {(b.workerName || "W").charAt(0)}
+                          <Avatar
+                            src={b.workerAvatar || b.worker?.avatarUrl}
+                            sx={{ bgcolor: "primary.main" }}
+                          >
+                            {(b.workerName || b.worker?.username || "W").charAt(0)}
                           </Avatar>
                           <Box>
                             <Typography variant="h6" fontWeight={800}>
                               {b.workDetails}
                             </Typography>
                             <Typography variant="caption" color="text.secondary">
-                              Pro: {b.workerName || String(b.worker)}
+                              Pro: {b.workerName || b.worker?.username || String(b.worker)}
                             </Typography>
                           </Box>
                         </Stack>
@@ -373,7 +394,7 @@ export const MyBookingsPage = () => {
                             </Button>
                           )}
 
-                          {b.paymentStatus !== "paid" && b.status !== "rejected" && (
+                          {b.paymentStatus !== "paid" && b.status === "accepted" && (
                             <Button
                               size="small"
                               variant="contained"
@@ -381,6 +402,17 @@ export const MyBookingsPage = () => {
                               onClick={() => setPayBooking(b)}
                             >
                               Pay with PayPal
+                            </Button>
+                          )}
+
+                          {b.paymentStatus !== "paid" && b.status === "pending" && (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              disabled
+                              startIcon={<Payment />}
+                            >
+                              Awaiting Acceptance
                             </Button>
                           )}
 

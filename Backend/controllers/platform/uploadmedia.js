@@ -57,6 +57,7 @@ const uploadPortfolio = async (req, res) => {
     res.status(200).json({
       message: "Portfolio uploaded successfully",
       totalPortfolio: user.portfolio.length,
+      portfolio: user.portfolio,
     });
   } catch (err) {
     console.error("Portfolio upload error:", err);

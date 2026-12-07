@@ -3,6 +3,7 @@ const ExpressError = require("../../utils/error/expresserror.js");
 const otpStore = require("../../utils/auth/otpstore.js");
 const generateToken = require("../../utils/token/generatewebtoken.js");
 const generateAndUploadQRCode = require("../../utils/qr/generateAndUploadQRCode.js");
+const { getCookieOptions } = require("../../utils/auth/cookies.js");
 
 const otpVerificationHandler = async (req, res) => {
   try {
@@ -48,14 +49,9 @@ const otpVerificationHandler = async (req, res) => {
     await newUser.save();
 
     
-    const accessToken = await generateToken(newUser._id, "7d");
+    const accessToken = generateToken(newUser, "7d");
 
-    res.cookie("accessToken", accessToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "Strict",
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-    });
+    res.cookie("accessToken", accessToken, getCookieOptions(req));
 
     otpStore.delete(email);
 

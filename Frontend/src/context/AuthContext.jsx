@@ -6,7 +6,7 @@ import React, {
   useState,
 } from "react";
 import { io } from "socket.io-client";
-import { API_BASE_URL, profileApi } from "../services/api";
+import { API_BASE_URL, authApi, profileApi } from "../services/api";
 import { getDemoProfile } from "../services/mockDemoData";
 import { useToast } from "./ToastContext";
 
@@ -136,10 +136,15 @@ export const AuthProvider = ({ children }) => {
     showToast("Switched back to Live Backend API", "info");
   }, [refreshProfile, showToast]);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
     if (demoMode) {
       disableDemoMode();
       return;
+    }
+    try {
+      await authApi.logout();
+    } catch {
+      // Clear local session state even if network request fails
     }
     setUser(null);
     setNotifications([]);

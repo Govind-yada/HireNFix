@@ -1,16 +1,26 @@
 const checkoutNodeJssdk = require("@paypal/checkout-server-sdk");
 
-const environment =
-  process.env.NODE_ENV === "production"
-    ? new checkoutNodeJssdk.core.LiveEnvironment(
-        process.env.PAYPAL_CLIENT_ID,
-        process.env.PAYPAL_CLIENT_SECRET
-      )
-    : new checkoutNodeJssdk.core.SandboxEnvironment(
-        process.env.PAYPAL_CLIENT_ID,
-        process.env.PAYPAL_CLIENT_SECRET
-      );
+let cachedClient = null;
 
-const paypalClient = new checkoutNodeJssdk.core.PayPalHttpClient(environment);
+function getPayPalClient() {
+  if (cachedClient) return cachedClient;
 
-module.exports = paypalClient;
+  const clientId = process.env.PAYPAL_CLIENT_ID;
+  const clientSecret = process.env.PAYPAL_CLIENT_SECRET;
+
+  if (!clientId || !clientSecret) {
+    throw new Error("PayPal credentials (PAYPAL_CLIENT_ID / PAYPAL_CLIENT_SECRET) are not configured.");
+  }
+
+  const isLive = process.env.PAYPAL_MODE === "live";
+  const environment = isLive
+    ? new checkoutNodeJssdk.core.LiveEnvironment(clientId, clientSecret)
+    : new checkoutNodeJssdk.core.SandboxEnvironment(clientId, clientSecret);
+
+  cachedClient = new checkoutNodeJssdk.core.PayPalHttpClient(environment);
+  return cachedClient;
+}
+
+module.exports = {
+  execute: (request) => getPayPalClient().execute(request),
+};

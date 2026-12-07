@@ -15,6 +15,7 @@ const getWorkerBookings = async (req, res) => {
     }
 
     const bookings = await Booking.find(filter)
+      .sort({ createdAt: -1 })
       .populate("user", "username email phone avatarUrl");
 
     let groupedBookings = bookings;
@@ -23,6 +24,7 @@ const getWorkerBookings = async (req, res) => {
         pending: bookings.filter(b => b.status === "pending"),
         accepted: bookings.filter(b => b.status === "accepted"),
         rejected: bookings.filter(b => b.status === "rejected"),
+        completed: bookings.filter(b => b.status === "completed"),
       };
     }
 

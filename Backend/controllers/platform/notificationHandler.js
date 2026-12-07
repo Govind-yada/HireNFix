@@ -1,4 +1,6 @@
 const Notification = require("../../models/notificationModel");
+const User = require("../../models/userModel");
+const ExpressError = require("../../utils/error/expresserror");
 
 const sendNotification = async (userId, type, message, meta, req) => {
   const notification = await Notification.create({ user: userId, type, message, meta });

@@ -19,6 +19,7 @@ const profiledatasender=async (req, res)=>{
       avatarUrl: user.avatarUrl,
       qrUrl: user.qrUrl,
       role: user.role,
+      isProfileComplete: user.isProfileComplete,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
@@ -27,6 +28,8 @@ const profiledatasender=async (req, res)=>{
     if (user.role === "worker") {
       responseData.skills = user.skills;
       responseData.dailyRate = user.dailyRate;
+      responseData.bio = user.bio;
+      responseData.experience = user.experience;
       responseData.portfolio = user.portfolio;
       responseData.isAvailable = user.isAvailable;
       responseData.location = user.location;

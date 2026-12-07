@@ -48,6 +48,11 @@ export const authApi = {
     return data;
   },
 
+  logout: async () => {
+    const { data } = await api.post("/logout");
+    return data;
+  },
+
   forgetPassword: async (payload) => {
     const { data } = await api.post("/forget-password", payload);
     return data;
@@ -106,11 +111,23 @@ export const searchApi = {
     const { data } = await api.get("/api/search", { params });
     return data;
   },
+
+  getWorkerById: async (workerId) => {
+    const { data } = await api.get(`/api/workers/${workerId}`);
+    return data;
+  },
 };
 
 export const bookingApi = {
   requestBooking: async (payload) => {
     const { data } = await api.post("/api/bookings", payload);
+    return data;
+  },
+
+  getUserBookings: async (status) => {
+    const { data } = await api.get("/api/bookings/my", {
+      params: status ? { status } : undefined,
+    });
     return data;
   },
 
@@ -123,6 +140,11 @@ export const bookingApi = {
 
   respondBooking: async (payload) => {
     const { data } = await api.put("/api/bookings/respond", payload);
+    return data;
+  },
+
+  completeBooking: async (bookingId) => {
+    const { data } = await api.put("/api/bookings/complete", { bookingId });
     return data;
   },
 };
