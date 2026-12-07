@@ -18,7 +18,6 @@ import {
 import {
   AcUnit,
   ArrowForward,
-  AutoAwesome,
   Build,
   CalendarMonth,
   Carpenter,
@@ -44,7 +43,33 @@ import {
   StaggerContainer,
   StaggerItem,
 } from "../components/common/MotionPrimitives";
-import { DEMO_WORKERS } from "../services/mockDemoData";
+
+const HERO_FEATURED_PROS = [
+  {
+    _id: "featured-1",
+    username: "Aarav Sharma",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80",
+    skills: ["Plumbing", "Pipe Fitting"],
+    dailyRate: 145,
+  },
+  {
+    _id: "featured-2",
+    username: "Elena Rostova",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=300&q=80",
+    skills: ["Electrical", "Smart Home"],
+    dailyRate: 175,
+  },
+  {
+    _id: "featured-3",
+    username: "Marcus Vance",
+    avatarUrl:
+      "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
+    skills: ["Carpentry", "Custom Cabinetry"],
+    dailyRate: 160,
+  },
+];
 
 const CATEGORIES = [
   { name: "Plumbing", icon: <Plumbing />, color: "#3B82F6", pros: 140 },
@@ -79,15 +104,16 @@ const HOW_IT_WORKS = [
 export const LandingPage = () => {
   const theme = useTheme();
   const navigate = useNavigate();
-  const { isAuthenticated, user, enableDemoMode } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [heroQuery, setHeroQuery] = useState("");
 
   const handleHeroSearch = (e) => {
     e.preventDefault();
-    if (!isAuthenticated) {
-      enableDemoMode("user");
-    }
     const q = heroQuery.trim();
+    if (!isAuthenticated) {
+      navigate("/login");
+      return;
+    }
     navigate(q ? `/explore?skill=${encodeURIComponent(q)}` : "/explore");
   };
 
@@ -209,21 +235,6 @@ export const LandingPage = () => {
                       : "Explore Nearby Pros"
                     : "Start Hiring or Working"}
                 </Button>
-
-                {!isAuthenticated && (
-                  <Button
-                    size="large"
-                    variant="outlined"
-                    startIcon={<AutoAwesome />}
-                    onClick={() => {
-                      enableDemoMode("user");
-                      navigate("/explore");
-                    }}
-                    sx={{ py: 1.5, px: 2.8 }}
-                  >
-                    Interactive Demo
-                  </Button>
-                )}
               </Stack>
 
               <Stack
@@ -261,7 +272,7 @@ export const LandingPage = () => {
 
           <Grid size={{ xs: 12, md: 6 }}>
             <Box sx={{ position: "relative", minHeight: { xs: 360, md: 440 } }}>
-              {DEMO_WORKERS.slice(0, 3).map((w, idx) => (
+              {HERO_FEATURED_PROS.map((w, idx) => (
                 <motion.div
                   key={w._id}
                   initial={{ opacity: 0, x: 40, y: 20 }}
@@ -360,10 +371,7 @@ export const LandingPage = () => {
             </Box>
             <Button
               endIcon={<ArrowForward />}
-              onClick={() => {
-                if (!isAuthenticated) enableDemoMode("user");
-                navigate("/explore");
-              }}
+              onClick={() => navigate(isAuthenticated ? "/explore" : "/login")}
             >
               Browse All Skills
             </Button>
@@ -376,10 +384,13 @@ export const LandingPage = () => {
                   <StaggerItem>
                     <AnimatedCard
                       sx={{ p: 2.5, cursor: "pointer", textAlign: "center" }}
-                      onClick={() => {
-                        if (!isAuthenticated) enableDemoMode("user");
-                        navigate(`/explore?skill=${encodeURIComponent(cat.name)}`);
-                      }}
+                      onClick={() =>
+                        navigate(
+                          isAuthenticated
+                            ? `/explore?skill=${encodeURIComponent(cat.name)}`
+                            : "/login"
+                        )
+                      }
                     >
                       <Box
                         sx={{
@@ -518,17 +529,6 @@ export const LandingPage = () => {
                     }}
                   >
                     Join as a Worker
-                  </Button>
-                  <Button
-                    variant="outlined"
-                    size="large"
-                    onClick={() => {
-                      enableDemoMode("worker");
-                      navigate("/worker/dashboard");
-                    }}
-                    sx={{ color: "#fff", borderColor: "rgba(255,255,255,0.45)" }}
-                  >
-                    Preview Worker Hub
                   </Button>
                 </Stack>
               </Grid>

@@ -21,12 +21,10 @@ import {
 import { CheckCircle, Close, OpenInNew, Payment } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { extractApiError, paymentApi } from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 
 export const PayPalModal = ({ open, onClose, booking, onPaid }) => {
   const theme = useTheme();
-  const { demoMode } = useAuth();
   const { showToast } = useToast();
 
   const [step, setStep] = useState(0);
@@ -41,19 +39,11 @@ export const PayPalModal = ({ open, onClose, booking, onPaid }) => {
     setLoading(true);
     setError(null);
     try {
-      if (demoMode) {
-        const fakeOrder = `PAYPAL-ORD-${Math.floor(100000 + Math.random() * 900000)}`;
-        setOrderId(fakeOrder);
-        setApproveLink("https://www.sandbox.paypal.com/checkoutnow?token=" + fakeOrder);
-        setStep(1);
-        showToast("Demo PayPal order created", "success");
-      } else {
-        const res = await paymentApi.createOrder(booking._id);
-        setOrderId(res.orderId);
-        setApproveLink(res.approveLink);
-        setStep(1);
-        showToast("PayPal order created — approve in PayPal then capture!", "info");
-      }
+      const res = await paymentApi.createOrder(booking._id);
+      setOrderId(res.orderId);
+      setApproveLink(res.approveLink);
+      setStep(1);
+      showToast("PayPal order created — approve in PayPal then capture!", "info");
     } catch (err) {
       setError(extractApiError(err, "Failed to create PayPal order"));
     } finally {
@@ -66,9 +56,7 @@ export const PayPalModal = ({ open, onClose, booking, onPaid }) => {
     setLoading(true);
     setError(null);
     try {
-      if (!demoMode) {
-        await paymentApi.capturePayment(orderId);
-      }
+      await paymentApi.capturePayment(orderId);
       setStep(2);
       showToast("Payment captured successfully!", "success");
       onPaid(booking._id, orderId);
@@ -156,12 +144,10 @@ export const PayPalModal = ({ open, onClose, booking, onPaid }) => {
         {step === 1 && (
           <Stack spacing={2}>
             <Alert severity="info">
-              Order created: <strong>{orderId}</strong>.{" "}
-              {demoMode
-                ? "In Demo Mode, click Capture Payment below to simulate completion."
-                : "Open PayPal to approve the payment, then return here and click Capture Payment."}
+              Order created: <strong>{orderId}</strong>. Open PayPal to approve the payment, then
+              return here and click Capture Payment.
             </Alert>
-            {approveLink && !demoMode && (
+            {approveLink && (
               <Button
                 fullWidth
                 variant="outlined"

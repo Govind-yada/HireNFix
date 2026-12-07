@@ -36,7 +36,6 @@ import {
 import { motion } from "framer-motion";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { extractApiError, reviewApi, searchApi } from "../services/api";
-import { DEMO_REVIEWS, DEMO_WORKERS } from "../services/mockDemoData";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -62,7 +61,7 @@ export const ExploreWorkersPage = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { demoMode, user } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [skillsInput, setSkillsInput] = useState(searchParams.get("skill") || "");
@@ -93,29 +92,6 @@ export const ExploreWorkersPage = () => {
     setError(null);
 
     try {
-      if (demoMode) {
-        const filterSkills = debouncedSkills
-          .split(",")
-          .map((s) => s.trim().toLowerCase())
-          .filter(Boolean);
-
-        const filtered = DEMO_WORKERS.filter((w) => {
-          if (filterSkills.length === 0) return true;
-          return w.skills.some((sk) =>
-            filterSkills.some((f) => sk.toLowerCase().includes(f))
-          );
-        });
-        setWorkers(filtered);
-        const rMap = {};
-        filtered.forEach((w) => {
-          const rev = DEMO_REVIEWS[w._id];
-          if (rev) rMap[w._id] = { avg: rev.averageRating, total: rev.totalReviews };
-        });
-        setRatingsMap(rMap);
-        setLoading(false);
-        return;
-      }
-
       const params = {};
       if (debouncedSkills.trim()) params.skills = debouncedSkills.trim();
       const parsedLat = parseFloat(lat);
@@ -155,7 +131,7 @@ export const ExploreWorkersPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [demoMode, debouncedSkills, useGeo, lat, lng, radiusKm]);
+  }, [debouncedSkills, useGeo, lat, lng, radiusKm]);
 
   useEffect(() => {
     fetchWorkers();

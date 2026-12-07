@@ -32,7 +32,7 @@ import { useToast } from "../../context/ToastContext";
 
 export const BookingModal = ({ open, onClose, worker, onBooked }) => {
   const theme = useTheme();
-  const { demoMode, user } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const today = new Date().toISOString().split("T")[0];
@@ -115,41 +115,20 @@ export const BookingModal = ({ open, onClose, worker, onBooked }) => {
     setError(null);
 
     try {
-      let booking;
-      if (demoMode) {
-        booking = {
-          _id: `demo-booking-${Date.now()}`,
-          user: user?._id || "demo-user",
-          worker: worker._id,
-          workerName: worker.username,
-          workerAvatar: worker.avatarUrl,
-          workerDailyRate: worker.dailyRate,
-          status: "accepted",
-          startDate: new Date(startDate).toISOString(),
-          endDate: new Date(endDate).toISOString(),
-          totalCost,
-          workAddress: workAddress.trim(),
-          location: { lat: parseFloat(lat) || 0, lng: parseFloat(lng) || 0 },
-          workDetails: selectedSkill,
-          paymentStatus: "pending",
-          createdAt: new Date().toISOString(),
-        };
-      } else {
-        const res = await bookingApi.requestBooking({
-          workerId: worker._id,
-          startDate,
-          endDate,
-          workAddress: workAddress.trim(),
-          location: { lat: parseFloat(lat) || 0, lng: parseFloat(lng) || 0 },
-          workDetails: selectedSkill,
-        });
-        booking = {
-          ...res.booking,
-          workerName: worker.username,
-          workerAvatar: worker.avatarUrl,
-          workerDailyRate: worker.dailyRate,
-        };
-      }
+      const res = await bookingApi.requestBooking({
+        workerId: worker._id,
+        startDate,
+        endDate,
+        workAddress: workAddress.trim(),
+        location: { lat: parseFloat(lat) || 0, lng: parseFloat(lng) || 0 },
+        workDetails: selectedSkill,
+      });
+      const booking = {
+        ...res.booking,
+        workerName: worker.username,
+        workerAvatar: worker.avatarUrl,
+        workerDailyRate: worker.dailyRate,
+      };
 
       const existing = JSON.parse(
         localStorage.getItem("hirenfix_user_bookings") || "[]"

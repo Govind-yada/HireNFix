@@ -33,7 +33,6 @@ import {
 import { motion } from "framer-motion";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { extractApiError, mediaApi, reviewApi, searchApi } from "../services/api";
-import { DEMO_REVIEWS, DEMO_WORKERS } from "../services/mockDemoData";
 import { useAuth } from "../context/AuthContext";
 import { AnimatedCard, PageTransition, PulseDot } from "../components/common/MotionPrimitives";
 import { BookingModal } from "../components/booking/BookingModal";
@@ -43,7 +42,7 @@ export const WorkerDetailPage = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const theme = useTheme();
-  const { demoMode, user } = useAuth();
+  const { user } = useAuth();
 
   const stateWorker = location.state?.worker || null;
   let cachedWorker = null;
@@ -53,9 +52,8 @@ export const WorkerDetailPage = () => {
   } catch {
     cachedWorker = null;
   }
-  const fallbackDemo = DEMO_WORKERS.find((w) => w._id === workerId) || null;
   const [fetchedWorker, setFetchedWorker] = useState(null);
-  const worker = stateWorker || cachedWorker || fetchedWorker || (demoMode ? fallbackDemo : null);
+  const worker = stateWorker || cachedWorker || fetchedWorker || null;
 
   const [portfolioData, setPortfolioData] = useState(null);
   const [page, setPage] = useState(1);
@@ -74,25 +72,6 @@ export const WorkerDetailPage = () => {
       setLoading(true);
       setError(null);
       try {
-        if (demoMode) {
-          const dw = DEMO_WORKERS.find((w) => w._id === workerId) || DEMO_WORKERS[0];
-          if (!active) return;
-          setPortfolioData({
-            page: 1,
-            limit: 6,
-            totalImages: dw.portfolio.length,
-            totalPages: 1,
-            portfolio: dw.portfolio,
-            hasNextPage: false,
-            hasPrevPage: false,
-          });
-          setReviewsData(
-            DEMO_REVIEWS[dw._id] || { totalReviews: 0, averageRating: "0.0", reviews: [] }
-          );
-          setLoading(false);
-          return;
-        }
-
         const [portRes, revRes, workerRes] = await Promise.allSettled([
           mediaApi.getPortfolio(workerId, page, 6),
           reviewApi.getWorkerReviews(workerId),
@@ -123,7 +102,7 @@ export const WorkerDetailPage = () => {
     return () => {
       active = false;
     };
-  }, [workerId, page, demoMode]);
+  }, [workerId, page]);
 
   return (
     <PageTransition>

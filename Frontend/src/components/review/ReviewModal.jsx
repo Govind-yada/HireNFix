@@ -15,11 +15,9 @@ import {
 } from "@mui/material";
 import { Close, Star } from "@mui/icons-material";
 import { extractApiError, reviewApi } from "../../services/api";
-import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 
 export const ReviewModal = ({ open, onClose, booking, onSubmitted }) => {
-  const { demoMode } = useAuth();
   const { showToast } = useToast();
 
   const [rating, setRating] = useState(5);
@@ -39,9 +37,7 @@ export const ReviewModal = ({ open, onClose, booking, onSubmitted }) => {
     setSubmitting(true);
     setError(null);
     try {
-      if (!demoMode) {
-        await reviewApi.submitReview(booking._id, { rating, review });
-      }
+      await reviewApi.submitReview(booking._id, { rating, review });
       showToast("Thank you! Your review has been published.", "success");
       onSubmitted(booking._id, rating, review);
       onClose();

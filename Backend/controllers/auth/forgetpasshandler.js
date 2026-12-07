@@ -44,6 +44,7 @@ const forgetHandler = async (req, res) => {
 
     const frontendBase = (
       process.env.FRONT_END_URL ||
+      process.env.RENDER_EXTERNAL_URL ||
       `${req.protocol}://${req.get("host")}`
     )
       .split(",")[0]

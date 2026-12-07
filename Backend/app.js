@@ -23,8 +23,10 @@ const usermediaRoutes = require("./routes/platformroutes/usermedia");
 const notificationRoutes = require("./routes/platformroutes/notificationRoutes");
 const ExpressError = require("./utils/error/expresserror.js");
 
-const allowedOrigins = (process.env.FRONT_END_URL || "http://localhost:5173")
-  .split(",")
+const allowedOrigins = [
+  ...(process.env.FRONT_END_URL || "http://localhost:5173").split(","),
+  process.env.RENDER_EXTERNAL_URL || "",
+]
   .map((o) => o.trim().replace(/\/+$/, ""))
   .filter(Boolean);
 

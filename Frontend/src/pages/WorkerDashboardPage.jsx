@@ -35,7 +35,6 @@ import {
 import { AnimatePresence, motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
 import { bookingApi, extractApiError } from "../services/api";
-import { DEMO_WORKER_BOOKINGS } from "../services/mockDemoData";
 import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
@@ -47,7 +46,7 @@ import {
 export const WorkerDashboardPage = () => {
   const theme = useTheme();
   const navigate = useNavigate();
-  const { user, demoMode } = useAuth();
+  const { user } = useAuth();
   const { showToast } = useToast();
 
   const [tab, setTab] = useState("pending");
@@ -69,15 +68,6 @@ export const WorkerDashboardPage = () => {
     setLoading(true);
     setError(null);
     try {
-      if (demoMode) {
-        setGrouped({
-          ...DEMO_WORKER_BOOKINGS,
-          completed: [],
-        });
-        setLoading(false);
-        return;
-      }
-
       const [groupedRes, completedRes] = await Promise.allSettled([
         bookingApi.getWorkerBookings(),
         bookingApi.getWorkerBookings("completed"),
@@ -108,7 +98,7 @@ export const WorkerDashboardPage = () => {
     } finally {
       setLoading(false);
     }
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
     fetchBookings();
@@ -117,9 +107,7 @@ export const WorkerDashboardPage = () => {
   const handleRespond = async (bookingId, accept) => {
     setRespondingId(bookingId);
     try {
-      if (!demoMode) {
-        await bookingApi.respondBooking({ bookingId, accept });
-      }
+      await bookingApi.respondBooking({ bookingId, accept });
       setGrouped((prev) => {
         const target = prev.pending.find((b) => b._id === bookingId);
         if (!target) return prev;
@@ -146,9 +134,7 @@ export const WorkerDashboardPage = () => {
   const handleComplete = async (bookingId) => {
     setRespondingId(bookingId);
     try {
-      if (!demoMode) {
-        await bookingApi.completeBooking(bookingId);
-      }
+      await bookingApi.completeBooking(bookingId);
       setGrouped((prev) => {
         const target = prev.accepted.find((b) => b._id === bookingId);
         if (!target) return prev;

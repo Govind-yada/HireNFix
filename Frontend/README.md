@@ -17,5 +17,4 @@ Animated React + Material UI + Framer Motion frontend tailored for [`hire-and-fi
    npm install
    npm run dev
    ```
-3. Open `http://localhost:5173`. Vite proxies all auth, `/api`, and `/socket.io` routes to `http://localhost:8080` so `SameSite=Strict` cookies work seamlessly.
-4. Or click **Interactive Demo** / **Demo Customer** / **Demo Worker** to preview every UI flow without a database!
+3. Open `http://localhost:5173`. Vite proxies all auth, `/api`, and `/socket.io` routes to `http://localhost:8080`.

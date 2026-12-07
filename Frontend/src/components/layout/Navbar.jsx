@@ -24,7 +24,6 @@ import {
   useTheme,
 } from "@mui/material";
 import {
-  AutoAwesome,
   BuildCircle,
   CalendarMonth,
   DarkMode,
@@ -35,7 +34,6 @@ import {
   Menu as MenuIcon,
   Notifications,
   Person,
-  SwapHoriz,
 } from "@mui/icons-material";
 import { motion } from "framer-motion";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -49,12 +47,9 @@ export const Navbar = () => {
   const {
     user,
     isAuthenticated,
-    demoMode,
     notifications,
     unreadCount,
     logout,
-    enableDemoMode,
-    disableDemoMode,
     markNotificationRead,
     clearNotifications,
   } = useAuth();
@@ -194,22 +189,6 @@ export const Navbar = () => {
             </Stack>
 
             <Stack direction="row" alignItems="center" spacing={1}>
-              {demoMode && (
-                <Tooltip title="Click to switch Demo Role or exit Demo Mode">
-                  <Chip
-                    size="small"
-                    icon={<AutoAwesome sx={{ fontSize: 16 }} />}
-                    label={`Demo: ${user?.role === "worker" ? "Worker" : "Customer"}`}
-                    color="secondary"
-                    onClick={() =>
-                      enableDemoMode(user?.role === "worker" ? "user" : "worker")
-                    }
-                    onDelete={disableDemoMode}
-                    sx={{ display: { xs: "none", sm: "flex" }, fontWeight: 700 }}
-                  />
-                </Tooltip>
-              )}
-
               <Tooltip title={mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}>
                 <IconButton onClick={toggleTheme} color="inherit" size="small">
                   {mode === "dark" ? <LightMode fontSize="small" /> : <DarkMode fontSize="small" />}
@@ -329,19 +308,6 @@ export const Navbar = () => {
                       </ListItemIcon>
                       Profile, Media & QR
                     </MenuItem>
-                    {demoMode && (
-                      <MenuItem
-                        onClick={() => {
-                          setAnchorEl(null);
-                          enableDemoMode(user?.role === "worker" ? "user" : "worker");
-                        }}
-                      >
-                        <ListItemIcon>
-                          <SwapHoriz fontSize="small" />
-                        </ListItemIcon>
-                        Switch to {user?.role === "worker" ? "Customer" : "Worker"} Demo
-                      </MenuItem>
-                    )}
                     <MenuItem
                       onClick={() => {
                         setAnchorEl(null);
@@ -353,7 +319,7 @@ export const Navbar = () => {
                       <ListItemIcon sx={{ color: "error.main" }}>
                         <Logout fontSize="small" />
                       </ListItemIcon>
-                      {demoMode ? "Exit Demo Mode" : "Sign Out"}
+                      Sign Out
                     </MenuItem>
                   </Menu>
                 </>

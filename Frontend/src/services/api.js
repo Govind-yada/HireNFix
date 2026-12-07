@@ -19,7 +19,7 @@ export function extractApiError(err, fallback = "Something went wrong") {
     if (data?.error) return data.error;
     if (data?.message) return data.message;
     if (err.code === "ERR_NETWORK") {
-      return "Cannot reach backend server. Start hire-and-fix-backend on port 8080 or enable Demo Preview Mode.";
+      return "Cannot reach backend server. Please check your connection and try again.";
     }
     return err.message || fallback;
   }

@@ -21,7 +21,6 @@ import {
 } from "@mui/material";
 import {
   CalendarMonth,
-  CheckCircle,
   Explore,
   LocationOn,
   Payment,
@@ -29,7 +28,6 @@ import {
 } from "@mui/icons-material";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { bookingApi, extractApiError, paymentApi } from "../services/api";
-import { useAuth } from "../context/AuthContext";
 import { useToast } from "../context/ToastContext";
 import {
   AnimatedCard,
@@ -52,7 +50,6 @@ export const MyBookingsPage = () => {
   const theme = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { demoMode } = useAuth();
   const { showToast } = useToast();
 
   const [bookings, setBookings] = useState(() => {
@@ -76,7 +73,6 @@ export const MyBookingsPage = () => {
   };
 
   useEffect(() => {
-    if (demoMode) return;
     let active = true;
     bookingApi
       .getUserBookings()
@@ -91,7 +87,7 @@ export const MyBookingsPage = () => {
     return () => {
       active = false;
     };
-  }, [demoMode]);
+  }, []);
 
   useEffect(() => {
     const token = searchParams.get("token");
@@ -121,12 +117,6 @@ export const MyBookingsPage = () => {
     persistBookings(next);
   };
 
-  const handleDemoSimulateStatus = (bookingId, status) => {
-    const next = bookings.map((b) => (b._id === bookingId ? { ...b, status } : b));
-    persistBookings(next);
-    showToast(`Demo status updated to ${status}`, "info");
-  };
-
   const handleQuickPayById = () => {
     if (!manualBookingId.trim()) return;
     setPayBooking({
@@ -148,9 +138,7 @@ export const MyBookingsPage = () => {
     if (!manualOrderId.trim()) return;
     setCapturing(true);
     try {
-      if (!demoMode) {
-        await paymentApi.capturePayment(manualOrderId.trim());
-      }
+      await paymentApi.capturePayment(manualOrderId.trim());
       showToast("PayPal order captured successfully!", "success");
       setManualOrderId("");
     } catch (err) {
@@ -266,13 +254,11 @@ export const MyBookingsPage = () => {
           </Tabs>
         </Paper>
 
-        {!demoMode && (
-          <Alert severity="info" sx={{ mb: 3 }}>
-            Bookings you request from this browser are tracked below so you can trigger{" "}
-            <strong>/api/payment/create</strong>, <strong>/api/payment/capture</strong>, and{" "}
-            <strong>/api/booking/:id/review</strong>.
-          </Alert>
-        )}
+        <Alert severity="info" sx={{ mb: 3 }}>
+          Bookings you request are tracked below so you can complete PayPal checkout via{" "}
+          <strong>/api/payment/create</strong> &amp; <strong>/api/payment/capture</strong>, and
+          leave reviews via <strong>/api/booking/:id/review</strong>.
+        </Alert>
 
         {filteredBookings.length === 0 ? (
           <Paper elevation={0} sx={{ p: 6, textAlign: "center", borderRadius: 4 }}>
@@ -384,16 +370,6 @@ export const MyBookingsPage = () => {
                         </Typography>
 
                         <Stack direction="row" spacing={1} flexWrap="wrap">
-                          {demoMode && b.status === "pending" && (
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              onClick={() => handleDemoSimulateStatus(b._id, "accepted")}
-                            >
-                              Simulate Accept
-                            </Button>
-                          )}
-
                           {b.paymentStatus !== "paid" && b.status === "accepted" && (
                             <Button
                               size="small"
@@ -413,18 +389,6 @@ export const MyBookingsPage = () => {
                               startIcon={<Payment />}
                             >
                               Awaiting Acceptance
-                            </Button>
-                          )}
-
-                          {demoMode && b.paymentStatus === "paid" && b.status !== "completed" && (
-                            <Button
-                              size="small"
-                              variant="outlined"
-                              color="success"
-                              startIcon={<CheckCircle />}
-                              onClick={() => handleDemoSimulateStatus(b._id, "completed")}
-                            >
-                              Mark Completed
                             </Button>
                           )}
 

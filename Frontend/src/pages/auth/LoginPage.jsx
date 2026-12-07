@@ -4,7 +4,6 @@ import {
   Box,
   Button,
   CircularProgress,
-  Divider,
   IconButton,
   InputAdornment,
   Link as MuiLink,
@@ -12,7 +11,7 @@ import {
   TextField,
   Typography,
 } from "@mui/material";
-import { AutoAwesome, Visibility, VisibilityOff } from "@mui/icons-material";
+import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { Link, useNavigate } from "react-router-dom";
 import { authApi, extractApiError } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
@@ -21,7 +20,7 @@ import { AuthLayout } from "./AuthLayout";
 
 export const LoginPage = () => {
   const navigate = useNavigate();
-  const { refreshProfile, enableDemoMode } = useAuth();
+  const { refreshProfile } = useAuth();
   const { showToast } = useToast();
 
   const [email, setEmail] = useState("");
@@ -102,34 +101,6 @@ export const LoginPage = () => {
           >
             {loading ? "Signing In..." : "Sign In"}
           </Button>
-
-          <Divider>or preview UI instantly</Divider>
-
-          <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
-            <Button
-              fullWidth
-              variant="outlined"
-              startIcon={<AutoAwesome />}
-              onClick={() => {
-                enableDemoMode("user");
-                navigate("/explore");
-              }}
-            >
-              Demo Customer
-            </Button>
-            <Button
-              fullWidth
-              variant="outlined"
-              color="secondary"
-              startIcon={<AutoAwesome />}
-              onClick={() => {
-                enableDemoMode("worker");
-                navigate("/worker/dashboard");
-              }}
-            >
-              Demo Worker
-            </Button>
-          </Stack>
 
           <Typography variant="body2" textAlign="center" color="text.secondary">
             New to HireNFix?{" "}

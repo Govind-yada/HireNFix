@@ -49,7 +49,7 @@ const SUGGESTED_SKILLS = [
 
 export const ProfilePage = () => {
   const theme = useTheme();
-  const { user, setUser, refreshProfile, demoMode } = useAuth();
+  const { user, setUser, refreshProfile } = useAuth();
   const { showToast } = useToast();
 
   const avatarInputRef = useRef(null);
@@ -144,21 +144,9 @@ export const ProfilePage = () => {
         };
       }
 
-      if (demoMode && user) {
-        setUser({
-          ...user,
-          ...payload,
-          location:
-            user.role === "worker"
-              ? { type: "Point", coordinates: [parseFloat(lng) || 0, parseFloat(lat) || 0] }
-              : user.location,
-        });
-        showToast("Demo profile updated!", "success");
-      } else {
-        await profileApi.updateProfile(payload);
-        await refreshProfile();
-        showToast("Profile updated successfully!", "success");
-      }
+      await profileApi.updateProfile(payload);
+      await refreshProfile();
+      showToast("Profile updated successfully!", "success");
     } catch (err) {
       setError(extractApiError(err, "Failed to update profile"));
     } finally {
@@ -171,15 +159,9 @@ export const ProfilePage = () => {
     if (!file) return;
     setUploadingAvatar(true);
     try {
-      if (demoMode && user) {
-        const localUrl = URL.createObjectURL(file);
-        setUser({ ...user, avatarUrl: localUrl });
-        showToast("Avatar preview updated (Demo Mode)", "success");
-      } else {
-        const res = await mediaApi.uploadAvatar(file);
-        if (user) setUser({ ...user, avatarUrl: res.avatarUrl });
-        showToast("Avatar uploaded to Cloudinary!", "success");
-      }
+      const res = await mediaApi.uploadAvatar(file);
+      if (user) setUser({ ...user, avatarUrl: res.avatarUrl });
+      showToast("Avatar uploaded to Cloudinary!", "success");
     } catch (err) {
       showToast(extractApiError(err, "Failed to upload avatar"), "error");
     } finally {
@@ -196,15 +178,9 @@ export const ProfilePage = () => {
 
     setUploadingPortfolio(true);
     try {
-      if (demoMode && user) {
-        const urls = files.map((f) => URL.createObjectURL(f));
-        setUser({ ...user, portfolio: [...(user.portfolio || []), ...urls] });
-        showToast(`Added ${files.length} portfolio photos (Demo Mode)`, "success");
-      } else {
-        await mediaApi.uploadPortfolio(files);
-        await refreshProfile();
-        showToast(`Uploaded ${files.length} portfolio photos!`, "success");
-      }
+      await mediaApi.uploadPortfolio(files);
+      await refreshProfile();
+      showToast(`Uploaded ${files.length} portfolio photos!`, "success");
     } catch (err) {
       showToast(extractApiError(err, "Portfolio upload failed"), "error");
     } finally {

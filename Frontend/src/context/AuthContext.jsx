@@ -7,21 +7,17 @@ import React, {
 } from "react";
 import { io } from "socket.io-client";
 import { API_BASE_URL, authApi, profileApi } from "../services/api";
-import { getDemoProfile } from "../services/mockDemoData";
 import { useToast } from "./ToastContext";
 
 const AuthContext = createContext({
   user: null,
   loading: true,
   isAuthenticated: false,
-  demoMode: false,
   notifications: [],
   unreadCount: 0,
   refreshProfile: async () => null,
   setUser: () => {},
   logout: () => {},
-  enableDemoMode: () => {},
-  disableDemoMode: () => {},
   markNotificationRead: () => {},
   clearNotifications: () => {},
   pushNotification: () => {},
@@ -30,9 +26,6 @@ const AuthContext = createContext({
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [demoMode, setDemoMode] = useState(() => {
-    return localStorage.getItem("hirenfix_demo_mode") === "true";
-  });
   const [notifications, setNotifications] = useState([]);
   const { showToast } = useToast();
 
@@ -47,13 +40,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const refreshProfile = useCallback(async () => {
-    if (localStorage.getItem("hirenfix_demo_mode") === "true") {
-      const savedRole = localStorage.getItem("hirenfix_demo_role") || "user";
-      const demoUser = getDemoProfile(savedRole);
-      setUser(demoUser);
-      setLoading(false);
-      return demoUser;
-    }
+    localStorage.removeItem("hirenfix_demo_mode");
+    localStorage.removeItem("hirenfix_demo_role");
 
     try {
       const data = await profileApi.getProfile();
@@ -72,7 +60,7 @@ export const AuthProvider = ({ children }) => {
   }, [refreshProfile]);
 
   useEffect(() => {
-    if (!user || demoMode) return;
+    if (!user) return;
 
     const socketUrl = API_BASE_URL || window.location.origin;
     const socket = io(socketUrl, {
@@ -97,50 +85,9 @@ export const AuthProvider = ({ children }) => {
     return () => {
       socket.disconnect();
     };
-  }, [user?._id, demoMode, pushNotification, showToast]);
-
-  const enableDemoMode = useCallback(
-    (role = "user") => {
-      localStorage.setItem("hirenfix_demo_mode", "true");
-      localStorage.setItem("hirenfix_demo_role", role);
-      setDemoMode(true);
-      const demoUser = getDemoProfile(role);
-      setUser(demoUser);
-      setNotifications([
-        {
-          id: "demo-n1",
-          type: "booking_update",
-          message:
-            role === "worker"
-              ? "Sophia Lin requested Smart Home installation (2 days)."
-              : "Welcome to Demo Preview! Search nearby workers or test booking & PayPal UI.",
-          createdAt: new Date().toISOString(),
-          read: false,
-        },
-      ]);
-      showToast(
-        `Demo Preview Mode active (${role === "worker" ? "Worker" : "Customer"})`,
-        "success"
-      );
-    },
-    [showToast]
-  );
-
-  const disableDemoMode = useCallback(() => {
-    localStorage.removeItem("hirenfix_demo_mode");
-    localStorage.removeItem("hirenfix_demo_role");
-    setDemoMode(false);
-    setUser(null);
-    setNotifications([]);
-    refreshProfile();
-    showToast("Switched back to Live Backend API", "info");
-  }, [refreshProfile, showToast]);
+  }, [user?._id, pushNotification, showToast]);
 
   const logout = useCallback(async () => {
-    if (demoMode) {
-      disableDemoMode();
-      return;
-    }
     try {
       await authApi.logout();
     } catch {
@@ -149,7 +96,7 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
     setNotifications([]);
     showToast("Signed out of your session", "info");
-  }, [demoMode, disableDemoMode, showToast]);
+  }, [showToast]);
 
   const markNotificationRead = useCallback((id) => {
     setNotifications((prev) =>
@@ -169,14 +116,11 @@ export const AuthProvider = ({ children }) => {
         user,
         loading,
         isAuthenticated: Boolean(user),
-        demoMode,
         notifications,
         unreadCount,
         refreshProfile,
         setUser,
         logout,
-        enableDemoMode,
-        disableDemoMode,
         markNotificationRead,
         clearNotifications,
         pushNotification,
