@@ -1,6 +1,6 @@
 const crypto = require("crypto");
 const ExpressError = require("../../utils/error/expresserror.js");
-const nodemailer = require("nodemailer");
+const { sendEmail } = require("../../utils/auth/mailer.js");
 const User = require("../../models/userModel.js");
 
 const forgetHandler = async (req, res) => {
@@ -25,13 +25,6 @@ const forgetHandler = async (req, res) => {
       );
     }
 
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-      throw new ExpressError(
-        503,
-        "Email service is not configured (EMAIL_USER / EMAIL_PASS missing)."
-      );
-    }
-
     const resetToken = crypto.randomBytes(32).toString("hex");
     const hashedToken = crypto
       .createHash("sha256")
@@ -51,16 +44,7 @@ const forgetHandler = async (req, res) => {
       .trim()
       .replace(/\/+$/, "");
 
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-      },
-    });
-
-    const mailOptions = {
-      from: `"HireNFix" <${process.env.EMAIL_USER}>`,
+    await sendEmail({
       to: user.email,
       subject: "HireNFix Password Reset",
       html: `
@@ -70,9 +54,7 @@ const forgetHandler = async (req, res) => {
           </a> 
         to reset your password. This link expires in 15 minutes.</p>
       `,
-    };
-
-    await transporter.sendMail(mailOptions);
+    });
 
     return res.status(200).json({
       message: "Reset link sent to email",
