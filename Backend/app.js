@@ -2,6 +2,7 @@ const express = require("express");
 require("dotenv").config();
 const path = require("path");
 const fs = require("fs");
+const dns = require("dns");
 const cookieParser = require("cookie-parser");
 const mongoose = require("mongoose");
 const cors = require("cors");
@@ -59,6 +60,20 @@ async function main() {
     await mongoose.connect(dbUrl);
     console.log("Connected to MongoDB Atlas");
   } catch (e) {
+    const isSrvDnsIssue =
+      /query(Txt|Srv)|ETIMEOUT|ESERVFAIL|ENOTFOUND/i.test(e?.message || "");
+    if (isSrvDnsIssue && dbUrl.startsWith("mongodb+srv://")) {
+      try {
+        console.warn("MongoDB SRV DNS lookup failed with system DNS; retrying with public DNS (8.8.8.8, 1.1.1.1)...");
+        dns.setServers(["8.8.8.8", "1.1.1.1"]);
+        await mongoose.connect(dbUrl);
+        console.log("Connected to MongoDB Atlas (via fallback DNS)");
+        return;
+      } catch (retryErr) {
+        console.error("MongoDB connection error after DNS fallback:", retryErr);
+        return;
+      }
+    }
     console.error("MongoDB connection error:", e);
   }
 }
